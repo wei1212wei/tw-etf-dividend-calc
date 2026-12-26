@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 台灣 ETF 配息「二代健保 2.11% 避稅張數」＆ 54C 實領計算機（免費純本機）</title>
+  <meta name="description" content="免費純本機台灣 ETF 存股配息計算機：依衛福部健保署現行單次 54C 股利達 20,000 元課徵 2.11% 二代健保補充保費規定，精算排除收益平準金與資本利得後的安全免扣張數上限、懸崖扣費警示、拆單組月月配省費模擬與 8.5% 股利抵減額。" />
+  <link rel="canonical" href="https://wei1212wei.github.io/tw-etf-dividend-calc/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="2027 台灣 ETF 配息「二代健保 2.11% 避稅張數」＆ 54C 實領計算機" />
+  <meta property="og:description" content="秒算高股息／市值型 ETF 買幾張不會被扣 2.11% 二代健保！內建 54C 佔比滑桿、保守 100% 門檻、多買 1 張懸崖試算與 3 檔拆單省費模擬，資料不上傳。" />
+  <meta property="og:url" content="https://wei1212wei.github.io/tw-etf-dividend-calc/" />
+  <style>
+    :root {
+      --bg:#0b1220; --surface:#111c30; --card:#0f172a; --border:#233554;
+      --ink:#f8fafc; --muted:#94a3b8; --teal:#2dd4bf; --ok:#34d399;
+      --warn:#fbbf24; --danger:#f87171; --blue:#38bdf8;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft JhengHei","Noto Sans TC",sans-serif; background:radial-gradient(circle at top,#132c3d 0%,#0b1220 55%); color:var(--ink); line-height:1.6; }
+    .topbar { background:#020617; border-bottom:1px solid #1e293b; padding:10px 16px; font-size:13px; }
+    .topbar-inner { max-width:1120px; margin:0 auto; display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 14px; align-items:center; }
+    .topbar a { color:#cbd5e1; text-decoration:none; font-weight:600; margin-right:10px; }
+    .topbar a:hover, .topbar a.active { color:#5eead4; }
+    .wrap { max-width:1120px; margin:0 auto; padding:24px 16px 64px; }
+    .pill { display:inline-block; font-size:12px; font-weight:700; padding:4px 11px; border-radius:999px; background:rgba(45,212,191,0.14); border:1px solid rgba(45,212,191,0.35); color:#99f6e4; margin-bottom:10px; }
+    h1 { margin:0 0 8px; font-size:clamp(22px,3.3vw,32px); line-height:1.3; }
+    .sub { margin:0 0 18px; color:#cbd5e1; font-size:14.5px; max-width:860px; }
+    .presets { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:8px; margin-bottom:18px; }
+    .preset-btn { text-align:left; background:var(--surface); border:1px solid var(--border); border-radius:11px; padding:10px 12px; color:var(--ink); cursor:pointer; font-family:inherit; transition:border-color .15s,background .15s; }
+    .preset-btn:hover, .preset-btn.active { border-color:var(--teal); background:#133240; }
+    .preset-btn strong { display:block; font-size:13.5px; color:#5eead4; margin-bottom:2px; }
+    .preset-btn span { font-size:12px; color:var(--muted); }
+    .grid { display:grid; grid-template-columns:1fr 1.15fr; gap:18px; align-items:start; }
+    @media (max-width:900px) { .grid { grid-template-columns:1fr; } }
+    .panel { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:18px; margin-bottom:16px; }
+    .panel h2 { margin:0 0 12px; font-size:16.5px; color:#e2e8f0; }
+    .row2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    @media (max-width:520px) { .row2 { grid-template-columns:1fr; } }
+    .field { margin-bottom:12px; }
+    label { display:flex; justify-content:space-between; align-items:center; font-size:13px; font-weight:700; color:#cbd5e1; margin-bottom:5px; }
+    input[type="number"], input[type="text"], select {
+      width:100%; background:#020617; color:var(--ink); border:1px solid #334155; border-radius:9px;
+      padding:9px 11px; font-size:14.5px; font-family:inherit;
+    }
+    input[type="range"] { width:100%; accent-color:#14b8a6; cursor:pointer; }
+    .hint { font-size:12px; color:var(--muted); margin-top:4px; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:14px; }
+    @media (max-width:520px) { .kpi-grid { grid-template-columns:1fr; } }
+    .kpi { background:#020617; border:1px solid #1e293b; border-radius:12px; padding:13px 14px; }
+    .kpi-label { font-size:12px; color:var(--muted); font-weight:700; margin-bottom:4px; }
+    .kpi-val { font-size:24px; font-weight:800; line-height:1.2; }
+    .kpi-sub { font-size:12px; color:#94a3b8; margin-top:4px; }
+    .val-ok { color:var(--ok); } .val-warn { color:var(--warn); } .val-danger { color:var(--danger); } .val-blue { color:var(--blue); }
+    .meter-box { background:#020617; border:1px solid #1e293b; border-radius:12px; padding:13px 14px; margin-bottom:14px; }
+    .meter-top { display:flex; justify-content:space-between; font-size:13px; font-weight:700; margin-bottom:7px; gap:8px; flex-wrap:wrap; }
+    .bar-bg { height:12px; background:#1e293b; border-radius:999px; overflow:hidden; }
+    .bar-fill { height:100%; border-radius:999px; transition:width .2s ease; background:linear-gradient(90deg,#10b981,#2dd4bf); }
+    .bar-fill.danger { background:linear-gradient(90deg,#f97316,#ef4444); }
+    .callout { border-left:4px solid var(--teal); background:#020617; border-radius:10px; padding:12px 14px; margin-bottom:12px; font-size:13.5px; color:#e2e8f0; }
+    .callout.warn { border-left-color:var(--warn); }
+    .callout.danger { border-left-color:var(--danger); }
+    .callout strong { color:#fff; }
+    table { width:100%; border-collapse:collapse; font-size:13.5px; margin-top:6px; }
+    th, td { text-align:left; padding:8px 6px; border-bottom:1px solid #1e293b; }
+    td.num { text-align:right; font-variant-numeric:tabular-nums; font-weight:700; }
+    .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    .btn { background:#1e293b; color:#f1f5f9; border:1px solid #334155; border-radius:9px; padding:9px 14px; font-size:13.5px; font-weight:700; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; font-family:inherit; }
+    .btn-primary { background:#0f766e; border-color:#14b8a6; color:#f0fdfa; }
+    .btn-amber { background:#f59e0b; border-color:#fbbf24; color:#0f172a; }
+    .toast { font-size:12.5px; color:#5eead4; min-height:18px; margin-top:6px; }
+    .cta-box { background:linear-gradient(135deg,#132a3e 0%,#134e4a 100%); border:1.5px solid #fbbf24; border-radius:16px; padding:18px 20px; margin-top:20px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; }
+    .cta-box h3 { margin:0 0 4px; font-size:16.5px; color:#fde68a; }
+    .cta-box p { margin:0; font-size:13.5px; color:#e2e8f0; max-width:680px; }
+    .disclaimer { font-size:12px; color:var(--muted); background:rgba(2,6,23,0.65); border:1px solid #1e293b; border-radius:10px; padding:12px 14px; margin-top:18px; }
+    footer { margin-top:28px; text-align:center; font-size:12.5px; color:var(--muted); }
+    footer a { color:#5eead4; text-decoration:none; margin:0 6px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <strong>🇹🇼 台灣職場與存股免費工具箱（11 款純本機工具）</strong>
+      <nav>
+        <a href="https://wei1212wei.github.io/?lang=zh">🏠 全部台灣工具</a>
+        <a href="https://wei1212wei.github.io/tw-etf-dividend-calc/" class="active">📈 ETF 二代健保</a>
+        <a href="https://wei1212wei.github.io/tw-income-tax-calc/">🧾 115 綜所稅</a>
+        <a href="https://wei1212wei.github.io/tw-severance-calc/">📋 資遣費</a>
+        <a href="https://wei1212wei.github.io/tw-year-end-calc/">🧧 年終特休</a>
+        <a href="https://wei1212wei.github.io/tw-salary-calc/">💵 實領薪資</a>
+        <a href="https://wei1212wei.github.io/tw-rent-electricity-calc/">⚡ 租屋電費</a>
+      </nav>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <span class="pill">🔒 100% 純本機運算不上傳 · 依衛福部健保署現行單次 54C 門檻 NT$20,000 × 2.11%</span>
+    <h1>2027 台灣 ETF 配息「二代健保 2.11% 避稅張數」＆ 54C 實領計算機</h1>
+    <p class="sub">買 ETF 領息不是「總配息超過 2 萬」就要扣二代健保！只有 <strong>54C 股利所得</strong> 納入計算，<strong>收益平準金與資本利得完全免扣 2.11% 與免綜所稅</strong>。即時試算安全免扣張數上限、多買 1 張懸崖扣費與 3 檔拆單月月配省費效果。</p>
+
+    <div class="presets" id="presetBar"></div>
+
+    <div class="grid">
+      <!-- LEFT: INPUTS -->
+      <div>
+        <div class="panel">
+          <h2>1. 輸入你的持股與當期配息參數</h2>
+          <div class="field">
+            <label for="etfName">自訂標籤（供複製分享用）</label>
+            <input type="text" id="etfName" value="季配高股息 ETF 健檢" />
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label for="sharesLots">持有張數（1 張 = 1,000 股）</label>
+              <input type="number" id="sharesLots" min="0" step="1" value="50" />
+            </div>
+            <div class="field">
+              <label for="oddShares">額外零股（0–999 股）</label>
+              <input type="number" id="oddShares" min="0" max="999" step="1" value="0" />
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label for="dividendPerShare">單次每股配息金額（元）</label>
+              <input type="number" id="dividendPerShare" min="0" step="0.01" value="0.55" />
+            </div>
+            <div class="field">
+              <label for="freqPerYear">配息頻率</label>
+              <select id="freqPerYear">
+                <option value="12">月配息（一年 12 次）</option>
+                <option value="4" selected>季配息（一年 4 次）</option>
+                <option value="2">半年配（一年 2 次）</option>
+                <option value="1">年配息（一年 1 次）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="ratio54c">
+              <span>本期「54C 股利所得」佔比（%）</span>
+              <strong id="ratio54cLabel" style="color:#5eead4;">45%（其餘 55% 平準金／資本利得免稅）</strong>
+            </label>
+            <input type="range" id="ratio54c" min="0" max="100" step="1" value="45" />
+            <div class="hint">可至投信官網「收益分配組成公告」查詢 54C 佔比；個股填 100%，純海外債券 ETF 填 0%。</div>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label for="sharePrice">參考買進均價（元，算殖利率用）</label>
+              <input type="number" id="sharePrice" min="0" step="0.1" value="22.5" />
+            </div>
+            <div class="field">
+              <label for="bankFee">單次跨行匯費（保管銀行不同扣 10 元）</label>
+              <select id="bankFee">
+                <option value="10" selected>跨行匯款（每次扣 NT$10）</option>
+                <option value="0">已設定同保管銀行（NT$0）</option>
+              </select>
+            </div>
+          </div>
+          <div id="presetNote" class="hint" style="color:#99f6e4;"></div>
+        </div>
+
+        <div class="panel">
+          <h2>2. 快速規則速查（現行單次給付制）</h2>
+          <table>
+            <tbody>
+              <tr><td>二代健保補充保費費率</td><td class="num">2.11%</td></tr>
+              <tr><td>單次 54C 起扣門檻（懸崖式）</td><td class="num">NT$20,000（起扣即扣 $422）</td></tr>
+              <tr><td>收益平準金／國內資本利得</td><td class="num" style="color:#34d399;">免二代健保・免綜所稅</td></tr>
+              <tr><td>單次計費金額上限</td><td class="num">NT$1,000 萬（上限 $211,000）</td></tr>
+              <tr><td>綜所稅 54C 股利抵減（合併計稅）</td><td class="num">8.5%（每戶上限 $80,000）</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- RIGHT: RESULTS -->
+      <div>
+        <div class="panel">
+          <h2>試算結果與安全避稅張數</h2>
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="kpi-label">單次實領現金（扣保費與匯費後）</div>
+              <div class="kpi-val val-ok" id="kpiNetPerPayout">--</div>
+              <div class="kpi-sub" id="kpiGrossBreakdown">--</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">單次二代健保補充保費 (2.11%)</div>
+              <div class="kpi-val" id="kpiNhiPerPayout">--</div>
+              <div class="kpi-sub" id="kpiNhiStatus">--</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">依目前 54C 佔比・免扣安全上限</div>
+              <div class="kpi-val val-blue" id="kpiSafeActual">--</div>
+              <div class="kpi-sub" id="kpiSafe100">--</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">預估全年實領＆淨殖利率</div>
+              <div class="kpi-val val-ok" id="kpiAnnualNet">--</div>
+              <div class="kpi-sub" id="kpiYieldAndCredit">--</div>
+            </div>
+          </div>
+
+          <div class="meter-box">
+            <div class="meter-top">
+              <span>單次 54C 金額距離 NT$20,000 起扣線</span>
+              <span id="meterLabel">--</span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" id="meterFill" style="width:0%"></div></div>
+          </div>
+
+          <div id="cliffBox" class="callout warn"></div>
+          <div id="splitBox" class="callout"></div>
+
+          <table>
+            <tbody>
+              <tr><td>單次配息總額（含平準金／資本利得）</td><td class="num" id="tdGross">--</td></tr>
+              <tr><td>├ 應計稅 54C 股利所得</td><td class="num" id="td54c">--</td></tr>
+              <tr><td>└ 免稅部分（收益平準金／資本利得）</td><td class="num" id="tdExempt">--</td></tr>
+              <tr><td>全年預估二代健保補充保費</td><td class="num" id="tdAnnualNhi">--</td></tr>
+              <tr><td>全年跨行匯費（可改同保管銀行省下）</td><td class="num" id="tdAnnualBankFee">--</td></tr>
+              <tr><td>全年 54C 股利 8.5% 綜所稅抵減額</td><td class="num" id="tdTaxCredit">--</td></tr>
+            </tbody>
+          </table>
+
+          <div class="actions">
+            <button type="button" class="btn btn-primary" id="copySummaryBtn">📋 複製試算摘要（LINE / Threads 分享）</button>
+            <a class="btn" href="https://wei1212wei.github.io/tw-income-tax-calc/">🧾 帶去算 115 年度綜所稅 8.5% vs 28% →</a>
+          </div>
+          <div class="toast" id="toast"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <div>
+        <h3>準備迎接 2027 年底轉職、談薪與年度資產盤點？</h3>
+        <p>免費計算機先幫你算完 ETF 二代健保與 115 年度綜所稅；若需要現成可編輯的 <strong>2027 台灣轉職與年度財務盤點包</strong>（含離職預告／交接清單、談薪腳本、年薪結構 Excel 表），使用折扣碼 <code>LAUNCH25</code> 折後僅 <strong>US$3.75 一次買斷</strong>（約台幣 120 元）。</p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a class="btn btn-amber" href="https://weiwave3.gumroad.com/l/tw-2027-career-reset/LAUNCH25" target="_blank" rel="noopener">查看 2027 轉職盤點包 ($3.75) →</a>
+        <a class="btn" href="https://wei1212wei.github.io/?lang=zh">更多台灣免費工具</a>
+      </div>
+    </div>
+
+    <div class="disclaimer">
+      <strong>免責與法規說明：</strong>本工具依衛生福利部中央健康保險署現行「單次給付股利所得（所得格式代號 54C）達新台幣 20,000 元課徵 2.11% 補充保險費，單次計費上限 1,000 萬元」規定進行試算；行政院已暫緩年度結算修法方案，實際課徵仍以健保署最新公告為準。各檔 ETF 每期實際配息金額與 54C／收益平準金／資本利得佔比皆會變動，請依各投信公司官方收益分配通知書為準。本計算機為純本機教育試算工具，不構成任何投資或稅務建議。
+    </div>
+
+    <footer>
+      MIT 開源・100% 瀏覽器本機運算（0 資料上傳）·
+      <a href="https://wei1212wei.github.io/?lang=zh">全部 11 款台灣工具</a> ·
+      <a href="https://github.com/wei1212wei/tw-etf-dividend-calc" target="_blank" rel="noopener">GitHub 原始碼</a>
+    </footer>
+  </main>
+
+  <script type="module">
+    import { ETF_PRESETS, calculateEtfDividend, buildShareSummary } from './calc.js';
+
+    const $ = (id) => document.getElementById(id);
+    const fmt = (n) => Number(n || 0).toLocaleString('zh-TW');
+    let activePresetId = ETF_PRESETS[0].id;
+    let lastResult = null;
+
+    function renderPresets() {
+      const bar = $('presetBar');
+      bar.innerHTML = '';
+      for (const p of ETF_PRESETS) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'preset-btn' + (p.id === activePresetId ? ' active' : '');
+        btn.innerHTML = `<strong>${p.label}</strong><span>範例：每股 $${p.dividendPerShare} · 54C ${p.ratio54cPct}% · 年配 ${p.freqPerYear} 次</span>`;
+        btn.addEventListener('click', () => {
+          activePresetId = p.id;
+          $('etfName').value = p.label.split('（')[0];
+          $('sharesLots').value = p.sharesLots;
+          $('oddShares').value = 0;
+          $('dividendPerShare').value = p.dividendPerShare;
+          $('freqPerYear').value = String(p.freqPerYear);
+          $('ratio54c').value = String(p.ratio54cPct);
+          $('sharePrice').value = p.sharePrice;
+          $('presetNote').textContent = p.note;
+          renderPresets();
+          recalc();
+        });
+        bar.appendChild(btn);
+      }
+    }
+
+    function recalc() {
+      const ratio = Number($('ratio54c').value) || 0;
+      $('ratio54cLabel').textContent = `${ratio}%（其餘 ${100 - ratio}% 平準金／資本利得免稅）`;
+
+      const res = calculateEtfDividend({
+        sharesLots: $('sharesLots').value,
+        oddShares: $('oddShares').value,
+        dividendPerShare: $('dividendPerShare').value,
+        ratio54cPct: ratio,
+        freqPerYear: $('freqPerYear').value,
+        sharePrice: $('sharePrice').value,
+        bankFeePerPayout: $('bankFee').value,
+      });
+      lastResult = res;
+
+      $('kpiNetPerPayout').textContent = `NT$${fmt(res.netPerPayout)}`;
+      $('kpiGrossBreakdown').textContent = `總配息 NT$${fmt(res.grossPerPayout)}（含免稅 NT$${fmt(res.exemptPerPayout)}）`;
+
+      const nhiEl = $('kpiNhiPerPayout');
+      nhiEl.textContent = `NT$${fmt(res.nhiPerPayout)}`;
+      nhiEl.className = 'kpi-val ' + (res.triggersNhi ? 'val-danger' : 'val-ok');
+      $('kpiNhiStatus').textContent = res.triggersNhi
+        ? `⚠️ 單次 54C 已達 2 萬（NT$${fmt(res.taxable54cPerPayout)}）`
+        : res.ratio54c === 0
+          ? '✅ 54C = 0%，免課二代健保'
+          : `✅ 安全！離 2 萬門檻還差 NT$${fmt(res.headroom54c)}`;
+
+      $('kpiSafeActual').textContent = Number.isFinite(res.maxSafeLotsActual)
+        ? `${fmt(res.maxSafeLotsActual)} 張 ${res.maxSafeOddActual} 股`
+        : '無上限';
+      $('kpiSafe100').textContent = Number.isFinite(res.maxSafeLots100)
+        ? `若某期 54C 跳至 100%，保守上限為 ${fmt(res.maxSafeLots100)} 張`
+        : '單次配息為 0 或無境內 54C';
+
+      $('kpiAnnualNet').textContent = `NT$${fmt(res.annualNet)}`;
+      $('kpiYieldAndCredit').textContent = res.estimatedCost > 0
+        ? `淨殖利率 ${res.netYieldPct}%（稅前 ${res.grossYieldPct}%）｜8.5% 抵減 NT$${fmt(res.dividendTaxCredit85)}`
+        : `全年 54C 股利 8.5% 抵減額約 NT$${fmt(res.dividendTaxCredit85)}`;
+
+      $('meterLabel').textContent = `NT$${fmt(res.taxable54cPerPayout)} / NT$20,000（${res.thresholdProgressPct}%）`;
+      const fill = $('meterFill');
+      fill.style.width = `${res.thresholdProgressPct}%`;
+      fill.className = 'bar-fill' + (res.triggersNhi ? ' danger' : '');
+
+      const cliffEl = $('cliffBox');
+      if (res.cliffPreview) {
+        const c = res.cliffPreview;
+        cliffEl.className = 'callout ' + (c.netDeltaOnExtraLot < 0 ? 'danger' : 'warn');
+        cliffEl.innerHTML = c.netDeltaOnExtraLot < 0
+          ? `<strong>⚠️ 懸崖警示：</strong>持有 <strong>${fmt(c.safeLots)} 張</strong> 單次實領 <strong>NT$${fmt(c.safeNet)}</strong>；若剛好加碼 1 張到 <strong>${fmt(c.overLots)} 張</strong>，會立刻觸發 <strong>NT$${fmt(c.overNhi)}</strong> 二代健保，導致單次實領反而降為 <strong>NT$${fmt(c.overNet)}</strong>（多買 1 張反而少領 NT$${fmt(Math.abs(c.netDeltaOnExtraLot))}）！`
+          : `<strong>💡 門檻對照：</strong>持有 <strong>${fmt(c.safeLots)} 張</strong>免扣二代健保（單次實領 NT$${fmt(c.safeNet)}）；第 <strong>${fmt(c.overLots)} 張</strong>起觸發 NT$${fmt(c.overNhi)} 補充保費（單次實領 NT$${fmt(c.overNet)}）。`;
+      } else {
+        cliffEl.className = 'callout';
+        cliffEl.innerHTML = '<strong>✅ 無 54C 懸崖門檻：</strong>目前 54C 佔比為 0% 或單次配息為 0，不會觸發 2.11% 二代健保補充保費。';
+      }
+
+      const splitEl = $('splitBox');
+      if (res.split3AnnualNhiSaved > 0) {
+        splitEl.className = 'callout';
+        splitEl.innerHTML = `<strong>🧩 合法拆單省費模擬：</strong>若把同樣資金分散到 <strong>3 檔不同除息月份的 ETF</strong>（組成月月配），每檔單次 54C 降為原本 1/3，全年二代健保可由 <strong>NT$${fmt(res.annualNhi)}</strong> 降至 <strong>NT$${fmt(res.split3AnnualNhi)}</strong>，現省 <strong>NT$${fmt(res.split3AnnualNhiSaved)}／年</strong>！`;
+      } else {
+        splitEl.className = 'callout';
+        splitEl.innerHTML = res.triggersNhi
+          ? '<strong>🧩 進階拆單建議：</strong>目前單次 54C 金額較高，即使拆成 3 檔單筆仍超過 2 萬元，可考慮搭配月配 ETF 或改以 4 檔以上分散除息月份。'
+          : '<strong>✅ 目前配置已完全避開二代健保：</strong>建議順手確認是否已將配息帳號改為「同保管銀行」，每年還可省下 NT$' + fmt(res.annualBankFee) + ' 跨行匯費！';
+      }
+
+      $('tdGross').textContent = `NT$${fmt(res.grossPerPayout)}`;
+      $('td54c').textContent = `NT$${fmt(res.taxable54cPerPayout)}`;
+      $('tdExempt').textContent = `NT$${fmt(res.exemptPerPayout)}`;
+      $('tdAnnualNhi').textContent = `NT$${fmt(res.annualNhi)}`;
+      $('tdAnnualBankFee').textContent = `NT$${fmt(res.annualBankFee)}`;
+      $('tdTaxCredit').textContent = `NT$${fmt(res.dividendTaxCredit85)}`;
+    }
+
+    for (const id of ['etfName', 'sharesLots', 'oddShares', 'dividendPerShare', 'freqPerYear', 'ratio54c', 'sharePrice', 'bankFee']) {
+      $(id).addEventListener('input', recalc);
+      $(id).addEventListener('change', recalc);
+    }
+
+    $('copySummaryBtn').addEventListener('click', async () => {
+      if (!lastResult) return;
+      const text = buildShareSummary(lastResult, $('etfName').value.trim() || '我的 ETF 配息健檢');
+      await navigator.clipboard.writeText(text);
+      $('toast').textContent = '已複製完整 ETF 二代健保試算摘要！可直接貼上 LINE 或 Threads。';
+      setTimeout(() => { $('toast').textContent = ''; }, 3500);
+    });
+
+    $('presetNote').textContent = ETF_PRESETS[0].note;
+    renderPresets();
+    recalc();
+  </script>
+</body>
+</html>
