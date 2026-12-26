@@ -140,7 +140,7 @@
   </div>
 
   <main class="wrap">
-    <span class="pill">🔒 100% 純本機運算不上傳 · 依衛福部健保署現行單次 54C 門檻 NT$20,000 × 2.11%</span>
+    <span class="pill">🔒 100% 純本機運算不上傳 · 依衛福部健保署現行單次 54C 門檻 NT$20,000 × 2.11%</span><a href="https://weiwave3.gumroad.com/l/tw-2027-career-reset/LAUNCH25" target="_blank" rel="noopener" style="display:inline-block;background:rgba(251,191,36,0.14);color:#fde68a;border:1px solid rgba(251,191,36,0.45);font-size:12px;font-weight:700;padding:4px 11px;border-radius:999px;text-decoration:none;margin-left:8px;margin-bottom:10px;">🧧 2027 台灣轉職＆年度財務 Excel 盤點包 ($3.75 / 約 NT$120) →</a>
     <h1>2027 台灣 ETF 配息「二代健保 2.11% 避稅張數」＆ 54C 實領計算機</h1>
     <p class="sub">買 ETF 領息不是「總配息超過 2 萬」就要扣二代健保！只有 <strong>54C 股利所得</strong> 納入計算，<strong>收益平準金與資本利得完全免扣 2.11% 與免綜所稅</strong>。即時試算安全免扣張數上限、多買 1 張懸崖扣費與 3 檔拆單月月配省費效果。</p>
 
@@ -417,8 +417,7 @@
       if (!lastResult) return;
       const text = buildShareSummary(lastResult, $('etfName').value.trim() || '我的 ETF 配息健檢');
       await navigator.clipboard.writeText(text);
-      $('toast').textContent = '已複製完整 ETF 二代健保試算摘要！可直接貼上 LINE 或 Threads。';
-      setTimeout(() => { $('toast').textContent = ''; }, 3500);
+      $('toast').innerHTML = '✓ 已複製 ETF 二代健保試算摘要！需要 2027 年終／轉職談薪／年度存錢可編輯 Excel＆Word 範本包？<a href="https://weiwave3.gumroad.com/l/tw-2027-career-reset/LAUNCH25" target="_blank" rel="noopener" style="color:#fde68a;font-weight:700;">套用 LAUNCH25 折後 $3.75（約 NT$120）→</a>';
     });
 
     $('presetNote').textContent = ETF_PRESETS[0].note;
